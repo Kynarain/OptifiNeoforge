@@ -99,3 +99,24 @@ CurseForge 项目的恢复由本人在网页端处理(恢复时填 名称 `Optif
 | 存档 | pass (由 26.2 原版服务端生成的世界) |
 | 光影包 | NOT PROVEN - 该实例无 shaderpacks |
 | FXAA | NOT PROVEN - 未测量 |
+## 2026-11-30 新增的两道门槛(26.3 起生效)
+
+### A. pack 一致性(构建侧, 自动)
+一次 `prepare-fml10-line.ps1` 会生成一个 `build_id` 并传给两个构建脚本, 两个 jar 各写
+`optifineoforge/pack-stamp.txt`; `verify-fml10-pack.ps1` 只读比对两半, 不一致即非零退出。
+
+**为什么**(2026-11-30 实测): payload 21:41 与 own-classes 21:02 来自不同次构建时, 客户端 GUI 能画出来但
+**每个按钮都点不动** —— OptiFine 自有类与补丁游戏类已经不是一套。实例侧还有同类失败: 用户的 `mods/` 里同时躺着
+旧 staged jar 与新 pack;`launch-fml10.ps1` 现在会在启动前删除不在本次 `-Mods` 列表里的 jar。
+
+### B. OptiFine GUI 门(点击实测)
+发布说明新增一行 `OptiFine Video Settings GUI (tabs opened, Done returned)`, 只有真机点开过页签才写 `pass`。
+
+**26.3 的实测结果**: 2026-11-30 在真实客户端里点开 Quick Info / Quality / Performance 子屏, Done 能返回。
+修复本身在构建 rig(`GuiPress` + `WireButtonPress`, 由 `build-fml10-own-classes.ps1` 自动执行):
+OptiFine 的 `GuiButtonOF` 无 handler 构造器传的是空 lambda(`return`), 而旧版靠
+`IGuiScreenOF.mouseClicked` 完成"按钮→actionPerformed"的映射, 该映射在 26.2+ 不再发生。
+
+**26.2 的实测结果**: 同一次修复后页签同样可开。**已发布的 2.1.0 存在同样的页签失效**, 但修复位于 rig 脚本而不是
+发布 jar 里 —— 因此不靠 2.1.1 空升版本解决; 需要先把 rig 的构建脚本纳入仓库(长期未决项), 2.1.1 才有意义。
+
