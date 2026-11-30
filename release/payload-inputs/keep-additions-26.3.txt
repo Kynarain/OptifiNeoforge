@@ -1,0 +1,37 @@
+# keep-additions for Minecraft 26.3 (NeoForge 26.3.0.118, OptiFine HD U K3 pre1)
+#
+# Lines 1-5 are carried over from 26.2 unchanged: they are line-agnostic and were measured there
+# (PacketProcessor + its nested listener must be kept as a pair, IntegratedServer carries the server-config hook,
+# ModelBlockRenderer$1's switch map is restored without its initialiser, and BlockEntity's OptiFine copy chains to
+# the 1.20-era Forge CapabilityProvider).
+#
+# Lines 6-9 were added on 2026-11-30 while bringing 26.3 up. Measured on 26.3: with OptiFine's
+# com.mojang.blaze3d.platform.NativeLibrariesBootstrap the client dies before the sound engine with
+#   com.mojang.renderpearl.api.device.BackendCreationException: OpenGL is not supported: OpenGL library already loaded
+#     at com.mojang.renderpearl.backend.opengl.GlBackend.loadLibrary(GlBackend.java:41)
+#     at net.minecraft.client.Minecraft.<init>(Minecraft.java:495)
+# The runtime's bootstrap is kept so OptiFine's older one cannot load the native libraries first.
+#
+# Line 10-11 were added for the same class of problem one layer down: with OptiFine's GlBackend/GpuDevice installed the
+# GL error is gone and the next failure is
+#   java.lang.IllegalAccessError: class com.mojang.renderpearl.backend.opengl.GlStateManager tried to access private
+#     method 'void com.mojang.renderpearl.backend.opengl.GlStateManager$StencilState.<init>()'
+# so the runtime's backend entry points are kept as well.
+#
+# KNOWN INCOMPATIBILITY, measured 2026-11-30 and the reason 26.3 is not shipped: OptiFine HD U K3 pre1 and Minecraft
+# 26.3's new renderpearl render backend cannot be mixed in either direction.
+#   * keeping the runtime GlStateManager  -> NoSuchMethodError: void GlStateManager.init(org.lwjgl.opengl.GLCapabilities)
+#                                            at com.mojang.blaze3d.systems.RenderSystem.initRenderer (OptiFine's copy)
+#   * installing OptiFine's GlStateManager -> IllegalAccessError on GlStateManager$StencilState.<init>
+# The game without this payload starts normally on the same machine (Setting user + Sound engine started), so the
+# rig, the NeoForge install and the CDN mirrors are all fine - this is OptiFine's preview against the new renderer.
+# The file below is the furthest state that was reached (GL error gone, startup then fails at RenderSystem.initRenderer).
+net/minecraft/network/PacketProcessor	*
+net/minecraft/network/PacketProcessor$ListenerAndPacket	*
+net/minecraft/client/server/IntegratedServer	*
+net/minecraft/client/renderer/block/ModelBlockRenderer$1	*
+net/minecraft/world/level/block/entity/BlockEntity	*
+com/mojang/blaze3d/platform/NativeLibrariesBootstrap	*
+com/mojang/blaze3d/platform/NativeLibrariesBootstrap$CapturingPrintStream	*
+com/mojang/blaze3d/platform/NativeLibrariesBootstrap$CapturingStream	*
+com/mojang/blaze3d/platform/NativeLibrariesBootstrap$LibraryLoadEntry	*
