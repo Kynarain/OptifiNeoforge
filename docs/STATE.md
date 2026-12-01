@@ -67,3 +67,26 @@ NOT PROVEN(未测)— 1.20.1、1.21.6、1.21.7、26.1.2。
 2. 用**这批** jar 重跑四检 + 建存档进世界,逐条记录;
 3. FXAA 那半道门槛:由所有者解除暂停后测量,或明确"不作为门槛";
 4. 只有 1–3 全绿,才在三个分支打 tag 并写 GitHub Release(说明按 `PUBLISHING.md`:没证到的写 `NOT PROVEN` + 原因)。
+## 2026-12-01 FXAA 后处理链:把修复写进仓库代码(台账"下一步 #4")
+
+**背景**:1.21.6 每次启动都会打两条 ERROR —— `Failed to parse post chain at minecraft:post_effect/fxaa_of_2x.json`
+/ `JsonSyntaxException: No key fragment_shader in MapLike[{"program":"minecraft:post/blit", ...}]`。那份链是
+**pre-1.21.6 的 `"program"` 风格**,而 1.21.6 的 `post_effect` 加载器要 `vertex_shader` + `fragment_shader`。
+
+**改动**(`src/main/java/kynarain/cn/optifineoforge/optifine/FxaaPostChainRepair.java`):
+- `apply` 现在先识别 `"program"` 风格的 pass,把它转成 `vertex_shader` + `fragment_shader`;
+- blit 趟的顶点阶段固定为 `minecraft:core/screenquad`(该线确实存在的四边形顶点阶段,与游戏自带
+  `post_effect/entity_outline.json` 的配法一致),FXAA 趟保留它自己的 program 作为顶点阶段;
+- 已是新格式的文件不受影响;转换后再次调用返回 `null`(**幂等**,已实测)。
+
+**验证**:
+1. `gradlew compileJava`(JDK 21 + `gradle-mirror-repos.init.gradle`)通过;
+2. 直接调用修复类处理 1.21.6 里那份 620 B 旧格式链:输出为 724 B 形态的新格式(与历史上手工修好的 registered jar
+   逐字段一致),二次调用不再修改;
+3. 用当前流水线重建 1.21.6 pack(`prepare-line.ps1 -Mc 1.21.6 -NeoForge 21.6.20-beta`)后,
+   `work\1.21.6\optifine-classpath.jar` 里的两份链是 **728 B 的新格式**(OptiFine 自带),说明历史上那份 620 B
+   旧格式产物是旧流程留下的;本次代码修复因此是**防御性兜底**,而非再次必需。
+
+**仍未解决**:1.21.6/1.21.7 的 `OptiFine Shaders.getShaderPack()` 返回 null 且不打日志 —— 与后处理链无关,
+是光影包不加载的独立原因,继续留在 §2 的 open 项里。
+
