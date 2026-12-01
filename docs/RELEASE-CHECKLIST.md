@@ -120,3 +120,15 @@ OptiFine 的 `GuiButtonOF` 无 handler 构造器传的是空 lambda(`return`), �
 **26.2 的实测结果**: 同一次修复后页签同样可开。**已发布的 2.1.0 存在同样的页签失效**, 但修复位于 rig 脚本而不是
 发布 jar 里 —— 因此不靠 2.1.1 空升版本解决; 需要先把 rig 的构建脚本纳入仓库(长期未决项), 2.1.1 才有意义。
 
+## 2026-12-01 OptiFine K3 pre2 接入（2.2.1）
+
+- **OptiFine 构建**：`preview_OptiFine_26.3_HD_U_K3_pre2.jar`（2026-11-30）；changelog 仍写 `not working: shaders`，
+  但修了 SpriteExpander/Options/BlockUtils 的崩溃与 FXAA 抗锯齿等。
+- **四检（2026-12-01，真实客户端）**：Setting user 1 / Sound engine started 1 / Preparing spawn area 2 /
+  joined the game 1 / 0 崩溃。
+- **GUI**：视频设置页签点击能打开 Quick Info Settings（左下角显示 `OptiFine HD K3_pre2`）。
+- **发布**：`v2.2.1+mc26.3`，tag 在远端 `1b3702bd`，Release id 464773184，资产 174,218 B；
+  说明里新增 `OptiFine build this line was measured with` 一行。
+- **版本**：2.2.0 -> 2.2.1，依据 `VERSIONING.md` 的 PATCH 规则（只修正行为、不改变使用方式）。
+- **仍未证**：光影包（上游自述 shaders 不可用）与 FXAA 像素判定，均保持 `NOT PROVEN` 并写明原因。
+
