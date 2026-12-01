@@ -92,6 +92,25 @@ public final class FxaaPostChainRepair {
 	private static final String BLIT_PAIR = "\"vertex_shader\": \"minecraft:post/blit\",";
 	private static final String SCREENQUAD = "\"vertex_shader\": \"minecraft:core/screenquad\",";
 
+	/**
+	 * The pass shape older OptiFine builds put at {@code post_effect/}: one shader name per pass, under
+	 * {@code "program"}.
+	 *
+	 * <p>Measured 2026-10-13 on 1.21.6 (OptiFine HD U J6): the chain at that path carries</p>
+	 *
+	 * <pre>{"passes":[{"program":"minecraft:post/fxaa_of_2x", ...},
+	 *              {"program":"minecraft:post/blit",     ...}]}</pre>
+	 *
+	 * <p>and 1.21.6's loader requires {@code vertex_shader} + {@code fragment_shader}: every launch logged
+	 * {@code Failed to parse post chain at minecraft:post_effect/fxaa_of_2x.json | JsonSyntaxException: No key
+	 * fragment_shader in MapLike[{"program":"minecraft:post/blit", ...}]}. The chain therefore never loaded at all.
+	 * Converting each pass keeps the two-stage chain exactly as OptiFine meant it, with the blit stage pointed at the
+	 * quad vertex stage this game version ships - the same pair the game's own blit pass uses.</p>
+	 */
+	private static final java.util.regex.Pattern OLD_PASS =
+			java.util.regex.Pattern.compile("\"program\"\\s*:\\s*\"([^\"]+)\"");
+	private static final String FXAA_BLIT = "minecraft:post/blit";
+
 	private FxaaPostChainRepair() {
 	}
 
@@ -102,6 +121,12 @@ public final class FxaaPostChainRepair {
 	 */
 	public static byte[] apply(byte[] original) {
 		String text = new String(original, StandardCharsets.UTF_8);
+		// Older builds (measured on 1.21.6, OptiFine HD U J6) put a pre-1.21.6 chain at this path; it names one shader
+		// per pass and does not parse at all on this game version. Convert it before looking for the newer shape.
+		if(text.contains("\"program\"")) {
+			String converted = convertOldPasses(text);
+			return converted.equals(text) ? null : converted.getBytes(StandardCharsets.UTF_8);
+		}
 		if(!text.contains(BLIT_PAIR)) {
 			return null;
 		}
@@ -114,6 +139,27 @@ public final class FxaaPostChainRepair {
 			return null;
 		}
 		return replaced.getBytes(StandardCharsets.UTF_8);
+	}
+
+	/**
+	 * Rewrites the pre-1.21.6 {@code "program": X} passes into the {@code vertex_shader} + {@code fragment_shader}
+	 * pairs this game version's loader expects.
+	 *
+	 * <p>The vertex stage is the program itself, except for the blit pass, which becomes the game's
+	 * {@code minecraft:core/screenquad} - the earlier work on 1.21.9 established that {@code post/blit} is only a
+	 * fragment stage there, and the game's own post-effect passes pair it with {@code core/screenquad}.</p>
+	 */
+	private static String convertOldPasses(String text) {
+		java.util.regex.Matcher matcher = OLD_PASS.matcher(text);
+		StringBuffer out = new StringBuffer();
+		while (matcher.find()) {
+			String program = matcher.group(1);
+			String vertex = FXAA_BLIT.equals(program) ? "minecraft:core/screenquad" : program;
+			String replacement = "\"vertex_shader\": \"" + vertex + "\", \"fragment_shader\": \"" + program + "\"";
+			matcher.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(replacement));
+		}
+		matcher.appendTail(out);
+		return out.toString();
 	}
 
 	/**

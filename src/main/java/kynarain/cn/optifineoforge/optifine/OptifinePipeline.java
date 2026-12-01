@@ -178,7 +178,7 @@ public final class OptifinePipeline {
 						if(repaired != null) {
 							data = repaired;
 							System.out.println("  repaired " + stripped
-									+ ": its blit pass now uses minecraft:core/screenquad, the vertex stage this version ships");
+									+ ": FXAA chain converted to this version's schema, blit stage on minecraft:core/screenquad");
 						} else {
 							System.out.println("  " + stripped + ": no missing vertex stage to repair");
 						}
