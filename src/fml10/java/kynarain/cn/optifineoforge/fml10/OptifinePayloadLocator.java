@@ -36,7 +36,71 @@ public final class OptifinePayloadLocator implements IModFileCandidateLocator {
 
 	@Override
 	public void findCandidates(ILaunchContext context, IDiscoveryPipeline pipeline) {
+		warnWhenOptifineShipsItsOwnNeoForgeSupport(context);
 		LOGGER.info("OptifiNeoforge: early service jar recognised; the payload jar itself is discovered"
 				+ " from its own metadata, so this locator adds nothing");
+	}
+
+	/**
+	 * Explains, before FML dies, why OptiFine's own NeoForge build cannot be installed next to this pack.
+	 *
+	 * <p>Measured 2026-12-07 with OptiFine HD U K3 pre3 on NeoForge 26.3.0.118: pre3 is itself a NeoForge mod
+	 * (it declares {@code ClassProcessor} and {@code IModFileCandidateLocator}), and putting it in {@code mods/}
+	 * beside our payload and own-classes jars fails during module resolution with</p>
+	 *
+	 * <pre>java.lang.module.ResolutionException: Modules optifine and optifine_srg export package net.optifine...</pre>
+	 *
+	 * <p>and the client never reaches {@code Setting user}. Both jars have to ship {@code net.optifine.*}, so no
+	 * ordering fix exists: the two have to be chosen between. pre3 alone runs (four checks pass) but shows the vanilla
+	 * video settings; this pack is what puts OptiFine's own Video Settings tabs back. This message says that in the
+	 * log at the point the user can still act on it.</p>
+	 */
+	private static void warnWhenOptifineShipsItsOwnNeoForgeSupport(ILaunchContext context) {
+		try {
+			java.nio.file.Path mods = context.gameDirectory().resolve("mods");
+			if(!java.nio.file.Files.isDirectory(mods)) {
+				return;
+			}
+			try (var entries = java.nio.file.Files.list(mods)) {
+				for (java.nio.file.Path jar : (Iterable<java.nio.file.Path>) entries::iterator) {
+					String name = jar.getFileName().toString();
+					if(!name.toLowerCase(java.util.Locale.ROOT).endsWith(".jar")
+							|| name.startsWith("optifine-payload")
+							|| name.startsWith("optifine-own-classes")) {
+						continue;
+					}
+					if(!isOptifineModJar(jar)) {
+						continue;
+					}
+					LOGGER.error("OptifiNeoforge: '{}' looks like OptiFine's own NeoForge build. It cannot be installed"
+							+ " together with this pack: both export package net.optifine, and FML stops with"
+							+ " ResolutionException before the game starts. Choose one - either keep OptiFine alone (it runs,"
+							+ " but its Video Settings tabs are missing on this line) or remove it and keep"
+							+ " optifine-payload-fml10.jar + optifine-own-classes.jar (which restore those tabs).", name);
+					return;
+				}
+			}
+		} catch (Throwable ignored) {
+			// A diagnostic must never be the reason a launch fails.
+		}
+	}
+
+	/** True for an OptiFine build that declares itself as a NeoForge mod ({@code modId="optifine"}). */
+	private static boolean isOptifineModJar(java.nio.file.Path jar) {
+		try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar.toFile())) {
+			java.util.zip.ZipEntry toml = zip.getEntry("META-INF/mods.toml");
+			if(toml == null) {
+				return false;
+			}
+			String text;
+			try (java.io.InputStream in = zip.getInputStream(toml)) {
+				text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+			}
+			// Measured on pre3: the jar has no net/optifine/** classes at all (it is a pure patcher), so the marker has
+			// to be the metadata rather than a class name.
+			return text.replace(" ", "").contains("modId=\"optifine\"");
+		} catch (Throwable notAZip) {
+			return false;
+		}
 	}
 }
