@@ -35,6 +35,12 @@ import org.apache.logging.log4j.Logger;
 public class OptifiNeoforgeTransformationService implements ITransformationService {
 	private static final Logger LOGGER = LogManager.getLogger("OptifiNeoforge");
 
+	static {
+		// Runs when ModLauncher constructs the services, before their onLoad: OptiFine's own service opens its jar
+		// there, so the user's original OptiFine jar in mods/ has to be prepared by then. See OptifineModsPreparer.
+		OptifineModsPreparer.prepareIfNeeded();
+	}
+
 	@Override
 	public String name() {
 		return "OptifiNeoforge";
