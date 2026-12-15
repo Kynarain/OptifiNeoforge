@@ -47,6 +47,33 @@ public final class OptifineModsPreparer {
 
 	private OptifineModsPreparer() {}
 
+	/**
+	 * The user's OptiFine jar under {@code mods/optifine/}. That subdirectory is deliberate: FML's
+	 * {@code ModDirTransformerDiscoverer} walks the mods directory at depth 1 only, so a jar in there is not
+	 * picked up as a ModLauncher service and OptiFine's own transformation service never runs; this loader
+	 * adds the jar to the game layer instead.
+	 */
+	public static Path optifineJarUnderMods() {
+		try {
+			Path mods = modsDirectory();
+			if(mods == null) {
+				return null;
+			}
+			Path dir = mods.resolve("optifine");
+			if(!Files.isDirectory(dir)) {
+				return null;
+			}
+			try(var files = Files.list(dir)) {
+				return files.filter(Files::isRegularFile)
+						.filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar"))
+						.sorted()
+						.findFirst().orElse(null);
+			}
+		} catch(Throwable t) {
+			return null;
+		}
+	}
+
 	/** Called once per launch, from the loader's static initializer. Never throws. */
 	public static void prepareIfNeeded() {
 		try {
@@ -185,12 +212,31 @@ public final class OptifineModsPreparer {
 	}
 
 	private static Path ownJar() {
-		URL url = OptifineModsPreparer.class.getProtectionDomain().getCodeSource().getLocation();
-		String p = url.getPath().replace("file:", "");
-		if(p.endsWith("!")) {
-			p = p.substring(0, p.length() - 1);
+		try {
+			URL url = OptifineModsPreparer.class.getProtectionDomain().getCodeSource().getLocation();
+			String s = url.toString();
+			if(s.startsWith("union:")) {
+				s = s.substring(6);
+			}
+			if(s.startsWith("file:")) {
+				s = s.substring(5);
+			}
+			// A service-layer URL looks like union:/I:/.../mods/X.jar%23190!/ : the SecureJar id is percent-encoded
+			// and followed by "!". Measured on 1.21.1 - without this the path has no usable parent directory.
+			s = s.replace("%23", "#");
+			int cut = s.indexOf('!');
+			if(cut >= 0) {
+				s = s.substring(0, cut);
+			}
+			cut = s.indexOf('#');
+			if(cut >= 0) {
+				s = s.substring(0, cut);
+			}
+			s = java.net.URLDecoder.decode(s, StandardCharsets.UTF_8);
+			return new File(s).toPath();
+		} catch(Throwable t) {
+			return null;
 		}
-		return new File(p).toPath();
 	}
 
 	/** The mods/ directory: our own jar sits in it. */

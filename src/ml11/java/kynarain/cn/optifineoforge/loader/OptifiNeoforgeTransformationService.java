@@ -35,12 +35,6 @@ import org.apache.logging.log4j.Logger;
 public class OptifiNeoforgeTransformationService implements ITransformationService {
 	private static final Logger LOGGER = LogManager.getLogger("OptifiNeoforge");
 
-	static {
-		// Runs when ModLauncher constructs the services, before their onLoad: OptiFine's own service opens its jar
-		// there, so the user's original OptiFine jar in mods/ has to be prepared by then. See OptifineModsPreparer.
-		OptifineModsPreparer.prepareIfNeeded();
-	}
-
 	@Override
 	public String name() {
 		return "OptifiNeoforge";
@@ -53,7 +47,23 @@ public class OptifiNeoforgeTransformationService implements ITransformationServi
 
 	@Override
 	public List<Resource> beginScanning(IEnvironment environment) {
-		return List.of();
+		// The original OptiFine jar is not a ModLauncher service any more: it sits in mods/optifine/ (a
+		// subdirectory, which FML's ModDirTransformerDiscoverer does not scan - it walks depth 1) and this
+		// service hands it to the game as a module resource. Put it in mods/ itself and ModLauncher loads
+		// OptiFine's own transformation service, whose URL carries a SecureJar #id suffix it cannot open.
+		try {
+			java.nio.file.Path jar = OptifineModsPreparer.optifineJarUnderMods();
+			LOGGER.info("OptifiNeoforge: beginScanning; OptiFine jar under mods/optifine: {}", jar == null ? "(none)" : jar.toString());
+			if(jar == null) {
+				return List.of();
+			}
+			cpw.mods.jarhandling.SecureJar secure = cpw.mods.jarhandling.SecureJar.from(jar);
+			LOGGER.info("OptifiNeoforge: loading OptiFine from '{}' as a game-layer resource (no OptiFine service)", jar);
+			return List.of(new Resource(IModuleLayerManager.Layer.SERVICE, List.of(secure)));
+		} catch(Throwable t) {
+			LOGGER.warn("OptifiNeoforge: could not add the OptiFine jar under mods/optifine to the game layer: {}", t.toString());
+			return List.of();
+		}
 	}
 
 	@Override
