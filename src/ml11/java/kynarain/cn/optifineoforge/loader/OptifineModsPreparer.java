@@ -74,6 +74,51 @@ public final class OptifineModsPreparer {
 		}
 	}
 
+	/**
+	 * Unpacks the OptiFine jar's {@code srg/**} tree (its {@code net/optifine/**} classes) into a cache directory
+	 * under the game directory so a SecureJar can be built from it. SecureJar.from refuses a Path inside another
+	 * file system (measured on 1.21.1: UnionFileSystemProvider.makeKey answers a NullPointerException for a
+	 * zipfs path), so the bytes have to exist on disk. A completed marker skips the work on later launches.
+	 */
+	public static Path unpackOptifineClasses(Path jar, Path gameDir) throws IOException {
+		String key = jar.getFileName().toString().replaceAll("[^A-Za-z0-9._-]", "_");
+		Path dir = gameDir.resolve(".optifineoforge").resolve("cache").resolve(key);
+		Path marker = dir.resolve(".complete");
+		if(Files.exists(marker)) {
+			return dir;
+		}
+		if(Files.exists(dir)) {
+			try(var walk = Files.walk(dir)) {
+				walk.sorted(java.util.Comparator.reverseOrder()).forEach(p -> {
+					try {
+						Files.deleteIfExists(p);
+					} catch(IOException ignored) {
+					}
+				});
+			}
+		}
+		int n = 0;
+		try(ZipFile zip = new ZipFile(jar.toFile())) {
+			for(var e = zip.entries(); e.hasMoreElements();) {
+				ZipEntry entry = e.nextElement();
+				String name = entry.getName();
+				if(entry.isDirectory() || !name.startsWith("srg/")) {
+					continue;
+				}
+				Path target = dir.resolve(name.substring("srg/".length()));
+				Files.createDirectories(target.getParent());
+				try(InputStream in = zip.getInputStream(entry)) {
+					Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+				}
+				n++;
+			}
+		}
+		Files.createDirectories(dir);
+		Files.writeString(marker, "classes=" + n + "\n", StandardCharsets.UTF_8);
+		LOGGER.info("OptifiNeoforge: unpacked {} OptiFine classes from '{}' into '{}'", n, jar.getFileName(), dir);
+		return dir;
+	}
+
 	/** Called once per launch, from the loader's static initializer. Never throws. */
 	public static void prepareIfNeeded() {
 		try {

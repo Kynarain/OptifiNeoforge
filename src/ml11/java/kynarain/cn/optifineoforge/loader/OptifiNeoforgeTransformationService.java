@@ -47,29 +47,37 @@ public class OptifiNeoforgeTransformationService implements ITransformationServi
 
 	@Override
 	public List<Resource> beginScanning(IEnvironment environment) {
-		// The original OptiFine jar is not a ModLauncher service any more: it sits in mods/optifine/ (a
-		// subdirectory, which FML's ModDirTransformerDiscoverer does not scan - it walks depth 1) and this
-		// service hands it to the game as a module resource. Put it in mods/ itself and ModLauncher loads
-		// OptiFine's own transformation service, whose URL carries a SecureJar #id suffix it cannot open.
-		try {
-			java.nio.file.Path jar = OptifineModsPreparer.optifineJarUnderMods();
-			LOGGER.info("OptifiNeoforge: beginScanning; OptiFine jar under mods/optifine: {}", jar == null ? "(none)" : jar.toString());
-			if(jar == null) {
-				return List.of();
-			}
-			cpw.mods.jarhandling.SecureJar secure = cpw.mods.jarhandling.SecureJar.from(jar);
-			LOGGER.info("OptifiNeoforge: loading OptiFine from '{}' as a game-layer resource (no OptiFine service)", jar);
-			return List.of(new Resource(IModuleLayerManager.Layer.SERVICE, List.of(secure)));
-		} catch(Throwable t) {
-			LOGGER.warn("OptifiNeoforge: could not add the OptiFine jar under mods/optifine to the game layer: {}", t.toString());
-			return List.of();
-		}
+		return List.of();
 	}
 
 	@Override
 	public List<Resource> completeScan(IModuleLayerManager layerManager) {
 		layers = layerManager;
-		return List.of();
+		// The original OptiFine jar sits in mods/optifine/ (a subdirectory: FML's ModDirTransformerDiscoverer walks
+		// mods/ at depth 1, so the jar is not picked up as a ModLauncher service) and this is where it joins the
+		// game: that is the same mechanism OptiFine's own service used. Its classes are NOT at net/optifine/ in
+		// the jar - they live under srg/ (srg/net/optifine/**, 660 entries) - and OptiFine's own completeScan
+		// wraps the jar's /srg directory in a SecureJar so that tree becomes the package root. The whole jar is
+		// added as well, for the assets and the optifine/** integration classes. Without this the client stops at
+		// NoClassDefFoundError: net/optifine/util/MathUtils.
+		try {
+			java.nio.file.Path jar = OptifineModsPreparer.optifineJarUnderMods();
+			if(jar == null) {
+				return List.of();
+			}
+			java.nio.file.Path gameDir = jar.getParent() == null ? null : jar.getParent().getParent();
+			if(gameDir == null) {
+				return List.of();
+			}
+			java.nio.file.Path classesDir = OptifineModsPreparer.unpackOptifineClasses(jar, gameDir);
+			cpw.mods.jarhandling.SecureJar classes = cpw.mods.jarhandling.SecureJar.from(classesDir);
+			cpw.mods.jarhandling.SecureJar whole = cpw.mods.jarhandling.SecureJar.from(jar);
+			LOGGER.info("OptifiNeoforge: OptiFine from '{}' added to the GAME layer: /srg classes + assets", jar);
+			return List.of(new Resource(IModuleLayerManager.Layer.GAME, List.of(classes, whole)));
+		} catch(Throwable t) {
+			LOGGER.warn("OptifiNeoforge: could not add the OptiFine jar under mods/optifine to the GAME layer", t);
+			return List.of();
+		}
 	}
 
 	/** The layer manager, kept so a transformer can inspect the module graph once classes are loading. */
