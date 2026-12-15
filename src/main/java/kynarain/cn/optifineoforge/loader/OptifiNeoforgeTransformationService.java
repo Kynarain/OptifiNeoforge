@@ -52,7 +52,40 @@ public class OptifiNeoforgeTransformationService implements ITransformationServi
 	@Override
 	public List<Resource> completeScan(IModuleLayerManager layerManager) {
 		layers = layerManager;
-		return List.of();
+		// The original OptiFine jar sits in mods/optifine/ (a subdirectory: FML's ModDirTransformerDiscoverer walks
+		// mods/ at depth 1, so the jar is not picked up as a ModLauncher service) and this is where it joins the
+		// game: that is the same mechanism OptiFine's own service used. Its classes are NOT at net/optifine/ in
+		// the jar - they live under srg/ (srg/net/optifine/**, 660 entries) - and OptiFine's own completeScan
+		// wraps the jar's /srg directory in a SecureJar so that tree becomes the package root. The whole jar is
+		// added as well, for the assets and the optifine/** integration classes. Without this the client stops at
+		// NoClassDefFoundError: net/optifine/util/MathUtils.
+		try {
+			java.nio.file.Path jar = OptifineModsPreparer.optifineJarUnderMods();
+			if(jar == null) {
+				return List.of();
+			}
+			java.nio.file.Path gameDir = jar.getParent() == null ? null : jar.getParent().getParent();
+			if(gameDir == null) {
+				return List.of();
+			}
+			java.nio.file.Path classesDir = OptifineModsPreparer.unpackOptifineClasses(jar, gameDir);
+			// cpw.mods.jarhandling is not on the ModLauncher 10 compile classpath, so the SecureJar and the
+			// Resource record are built reflectively; the names and signatures are the same under 10 and 11.
+			Class<?> secureJar = Class.forName("cpw.mods.jarhandling.SecureJar");
+			java.lang.reflect.Method from = secureJar.getMethod("from", java.nio.file.Path[].class);
+			Object classes = from.invoke(null, (Object) new java.nio.file.Path[] {classesDir});
+			Object whole = from.invoke(null, (Object) new java.nio.file.Path[] {jar});
+			java.util.List<Object> jars = new java.util.ArrayList<>();
+			jars.add(classes);
+			jars.add(whole);
+			var ctor = Resource.class.getConstructor(IModuleLayerManager.Layer.class, java.util.List.class);
+			Resource resource = ctor.newInstance(IModuleLayerManager.Layer.GAME, jars);
+			LOGGER.info("OptifiNeoforge: OptiFine from '{}' added to the GAME layer: /srg classes + assets", jar);
+			return List.of(resource);
+		} catch(Throwable t) {
+			LOGGER.warn("OptifiNeoforge: could not add the OptiFine jar under mods/optifine to the GAME layer", t);
+			return List.of();
+		}
 	}
 
 	/** The layer manager, kept so a transformer can inspect the module graph once classes are loading. */
@@ -65,6 +98,9 @@ public class OptifiNeoforgeTransformationService implements ITransformationServi
 	@Override
 	public void onLoad(IEnvironment environment, Set<String> otherServices) throws IncompatibleEnvironmentException {
 		LOGGER.info("OptifiNeoforgeTransformationService.onLoad, alongside " + otherServices);
+		// onLoad runs before FML's mod discovery: writing the assets-only mod here makes its language files reach
+		// the resource pack system in the same launch.
+		OptifineModsPreparer.ensureAssetsMod(OptifineModsPreparer.modsDirectory());
 	}
 
 	@Override
