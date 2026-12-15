@@ -90,6 +90,9 @@ public class OptifiNeoforgeTransformationService implements ITransformationServi
 	@Override
 	public void onLoad(IEnvironment environment, Set<String> otherServices) throws IncompatibleEnvironmentException {
 		LOGGER.info("OptifiNeoforgeTransformationService.onLoad, alongside " + otherServices);
+		// onLoad runs before FML's mod discovery: writing the assets-only mod here makes its language files reach
+		// the resource pack system in the same launch.
+		OptifineModsPreparer.ensureAssetsMod(OptifineModsPreparer.modsDirectory());
 	}
 
 	@Override

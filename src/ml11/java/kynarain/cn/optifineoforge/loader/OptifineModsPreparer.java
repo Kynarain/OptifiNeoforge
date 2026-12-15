@@ -119,6 +119,63 @@ public final class OptifineModsPreparer {
 		return dir;
 	}
 
+	/**
+	 * Writes {@code mods/optifine-assets.jar}: an assets-only FML mod built from the OptiFine jar's
+	 * {@code assets/**} entries, so OptiFine's language files reach Minecraft's resource pack system. Measured on
+	 * 1.21.1: without it every OptiFine option showed its raw key ({@code of.options.shaders}); OptiFine's
+	 * {@code Lang} reads {@code assets/minecraft/optifine/lang/*.lang} through the pack system and the jar under
+	 * {@code mods/optifine/} is not a mod. Called from {@code onLoad}, which runs before FML's mod discovery.
+	 */
+	public static void ensureAssetsMod(Path modsDir) {
+		if(modsDir == null) {
+			return;
+		}
+		try {
+			Path ofJar = optifineJarUnderMods();
+			if(ofJar == null) {
+				return;
+			}
+			Path target = modsDir.resolve("optifine-assets.jar");
+			if(Files.exists(target)
+					&& Files.getLastModifiedTime(target).compareTo(Files.getLastModifiedTime(ofJar)) >= 0) {
+				return;
+			}
+			Path temp = modsDir.resolve(".optifine-assets.tmp.jar");
+			Files.deleteIfExists(temp);
+			int n = 0;
+			try(ZipFile zip = new ZipFile(ofJar.toFile());
+					java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(Files.newOutputStream(temp))) {
+				out.putNextEntry(new ZipEntry("META-INF/neoforge.mods.toml"));
+				out.write(("modLoader=\"javafml\"\n"
+						+ "loaderVersion=\"[1,)\"\n"
+						+ "license=\"All rights reserved\"\n"
+						+ "\n"
+						+ "[[mods]]\n"
+						+ "modId=\"optifine\"\n"
+						+ "version=\"1.0.0\"\n"
+						+ "displayName=\"OptiFine resources\"\n").getBytes(StandardCharsets.UTF_8));
+				out.closeEntry();
+				for(var entries = zip.entries(); entries.hasMoreElements();) {
+					ZipEntry entry = entries.nextElement();
+					if(entry.isDirectory() || !entry.getName().startsWith("assets/")) {
+						continue;
+					}
+					out.putNextEntry(new ZipEntry(entry.getName()));
+					try(InputStream in = zip.getInputStream(entry)) {
+						in.transferTo(out);
+					}
+					out.closeEntry();
+					n++;
+				}
+			}
+			Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+			LOGGER.info("OptifiNeoforge: wrote '{}' with {} OptiFine asset files so its language files load",
+					target.getFileName(), n);
+		} catch(Throwable t) {
+			LOGGER.warn("OptifiNeoforge: could not write the OptiFine assets mod: {}", t.toString());
+		}
+	}
+
 	/** Called once per launch, from the loader's static initializer. Never throws. */
 	public static void prepareIfNeeded() {
 		try {
@@ -285,7 +342,7 @@ public final class OptifineModsPreparer {
 	}
 
 	/** The mods/ directory: our own jar sits in it. */
-	private static Path modsDirectory() {
+	public static Path modsDirectory() {
 		Path mine = ownJar();
 		return mine == null ? null : mine.getParent();
 	}
