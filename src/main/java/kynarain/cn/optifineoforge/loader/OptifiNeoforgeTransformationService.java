@@ -37,6 +37,7 @@ public class OptifiNeoforgeTransformationService implements ITransformationServi
 	static {
 		// Runs when ModLauncher constructs the services, before any onLoad: an OptiFine jar left in mods/
 		// itself is already on its way to a fatal service failure, so tell the user what to do first.
+		OptifineModsPreparer.ensureOptifineDir();
 		OptifineModsPreparer.warnIfOptifineJarDirectlyInMods();
 	}
 
