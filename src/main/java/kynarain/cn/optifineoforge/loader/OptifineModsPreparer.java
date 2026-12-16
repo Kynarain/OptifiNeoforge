@@ -176,6 +176,71 @@ public final class OptifineModsPreparer {
 		}
 	}
 
+	/**
+	 * Warns, in the log and in a dialog, when an OptiFine jar sits directly in {@code mods/} instead of
+	 * {@code mods/optifine/}. Such a jar is discovered by ModLauncher (its own transformation service) before
+	 * this loader runs and the launch stops at "Error loading OptiFine ZIP file". The loader cannot move the
+	 * jar at that point - ModLauncher holds it open - so the user has to move it and restart.
+	 */
+	public static void warnIfOptifineJarDirectlyInMods() {
+		try {
+			Path mods = modsDirectory();
+			if(mods == null || !Files.isDirectory(mods)) {
+				return;
+			}
+			try(var stream = Files.list(mods)) {
+				for(Path jar : (Iterable<Path>) stream::iterator) {
+					String name = jar.getFileName().toString().toLowerCase(Locale.ROOT);
+					if(!name.endsWith(".jar") || name.contains("optifineoforge") || name.equals("optifine-assets.jar")) {
+						continue;
+					}
+					if(!Files.isRegularFile(jar) || !isOptifineJar(jar)) {
+						continue;
+					}
+					String message = "OptiFine jar '" + jar.getFileName() + "' is in mods/ itself. Move it to mods/optifine/ and"
+							+ " restart the game: in mods/ its own ModLauncher service is picked up and stops the client";
+					LOGGER.error("OptifiNeoforge: {}", message);
+					showDialog("OptifiNeoforge", message);
+					return;
+				}
+			}
+		} catch(Throwable t) {
+			LOGGER.warn("OptifiNeoforge: could not check mods/ for a misplaced OptiFine jar: {}", t.toString());
+		}
+	}
+
+	private static boolean isOptifineJar(Path jar) {
+		try(ZipFile zip = new ZipFile(jar.toFile())) {
+			if(zip.getEntry("optifine/OptiFineTransformationService.class") != null) {
+				return true;
+			}
+			ZipEntry meta = zip.getEntry(FORGE_METADATA);
+			if(meta == null) {
+				meta = zip.getEntry(NEOFORGE_METADATA);
+			}
+			if(meta == null) {
+				return false;
+			}
+			return readAll(zip.getInputStream(meta)).replace(" ", "").contains("modId=\"optifine\"");
+		} catch(Throwable notAZip) {
+			return false;
+		}
+	}
+
+	private static void showDialog(String title, String message) {
+		if(Boolean.getBoolean("optifineoforge.nodialog")) {
+			return;
+		}
+		try {
+			if(java.awt.GraphicsEnvironment.isHeadless()) {
+				return;
+			}
+			javax.swing.JOptionPane.showMessageDialog(null, message, title, javax.swing.JOptionPane.ERROR_MESSAGE);
+		} catch(Throwable ignored) {
+			// The log line above is always there; a dialog is only a convenience.
+		}
+	}
+
 	/** Called once per launch, from the loader's static initializer. Never throws. */
 	public static void prepareIfNeeded() {
 		try {
