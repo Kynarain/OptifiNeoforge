@@ -145,7 +145,7 @@ public final class OptifineModsPreparer {
 			int n = 0;
 			try(ZipFile zip = new ZipFile(ofJar.toFile());
 					java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(Files.newOutputStream(temp))) {
-				out.putNextEntry(new ZipEntry("META-INF/neoforge.mods.toml"));
+				out.putNextEntry(new ZipEntry(ownMetadataName()));
 				out.write(("modLoader=\"javafml\"\n"
 						+ "loaderVersion=\"[1,)\"\n"
 						+ "license=\"All rights reserved\"\n"
