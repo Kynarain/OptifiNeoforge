@@ -177,6 +177,28 @@ public final class OptifineModsPreparer {
 	}
 
 	/**
+	 * Creates {@code mods/optifine/} when it does not exist yet, so the user has a place to put the original
+	 * OptiFine jar, and says so in the log. The loader never moves a jar there itself: a jar in mods/ is already
+	 * open in ModLauncher by the time this code runs.
+	 */
+	public static void ensureOptifineDir() {
+		try {
+			Path mods = modsDirectory();
+			if(mods == null || !Files.isDirectory(mods)) {
+				return;
+			}
+			Path dir = mods.resolve("optifine");
+			if(Files.isDirectory(dir)) {
+				return;
+			}
+			Files.createDirectories(dir);
+			LOGGER.info("OptifiNeoforge: created '{}'; put the original OptiFine jar there (mods/optifine/)", dir);
+		} catch(Throwable t) {
+			LOGGER.warn("OptifiNeoforge: could not create mods/optifine: {}", t.toString());
+		}
+	}
+
+	/**
 	 * Warns, in the log and in a dialog, when an OptiFine jar sits directly in {@code mods/} instead of
 	 * {@code mods/optifine/}. Such a jar is discovered by ModLauncher (its own transformation service) before
 	 * this loader runs and the launch stops at "Error loading OptiFine ZIP file". The loader cannot move the

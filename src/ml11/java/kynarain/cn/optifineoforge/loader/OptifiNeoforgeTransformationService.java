@@ -36,8 +36,10 @@ public class OptifiNeoforgeTransformationService implements ITransformationServi
 	private static final Logger LOGGER = LogManager.getLogger("OptifiNeoforge");
 
 	static {
-		// Runs when ModLauncher constructs the services, before any onLoad: an OptiFine jar left in mods/
-		// itself is already on its way to a fatal service failure, so tell the user what to do first.
+		// Runs when ModLauncher constructs the services, before any onLoad: create the folder the OptiFine jar
+		// belongs in, then warn if one was left in mods/ itself (it is already on its way to a fatal service
+		// failure by then).
+		OptifineModsPreparer.ensureOptifineDir();
 		OptifineModsPreparer.warnIfOptifineJarDirectlyInMods();
 	}
 
