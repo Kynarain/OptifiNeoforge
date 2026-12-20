@@ -11,7 +11,7 @@
 
 ## 一、简要描述(English)
 
-> Load OptiFine on NeoForge. Put this mod and your own OptiFine jar into `mods/`; it patches OptiFine into the game at startup. **No OptiFine content is included** — the jar contains no OptiFine classes and no file taken from OptiFine.
+> Load OptiFine on NeoForge. Put this mod into `mods/` and your own OptiFine jar into `mods/optifine/`; it patches OptiFine into the game at startup. **No OptiFine content is included** — the jar contains no OptiFine classes and no file taken from OptiFine.
 
 **One-liner:**
 
@@ -23,7 +23,7 @@
 
 ### OptifiNeoforge — OptiFine on NeoForge (1.20.x)
 
-A client-side mod that brings **OptiFine** to **NeoForge**. Put OptifiNeoforge and **your own OptiFine jar** into `mods/` and it takes care of the rest: OptiFine's own patching is applied at startup and the patched game classes are fed into NeoForge's transformation pipeline — the same idea as OptiFabric on Fabric Loader.
+A client-side mod that brings **OptiFine** to **NeoForge**. Put OptifiNeoforge into `mods/` and **your own OptiFine jar** into `mods/optifine/` and it takes care of the rest: OptiFine's own patching is applied at startup and the patched game classes are fed into NeoForge's transformation pipeline — the same idea as OptiFabric on Fabric Loader.
 
 #### What this project is not
 
@@ -50,7 +50,7 @@ The OptiFine column records the build each line was tested against; another buil
 
 1. Install the **NeoForge** version matching your Minecraft version.
 2. Put the matching **`OptifiNeoforge-2.0.0+mc<your version>.jar`** into `mods/`.
-3. Put the matching **OptiFine jar** (downloaded by you) into `mods/` as well.
+3. Put the matching **OptiFine jar** (downloaded by you) into `mods/optifine/` (a subdirectory; the loader creates it on first launch). Do not put it directly in `mods/`.
 4. Launch with the Java version listed above.
 
 There is no installer and nothing is written into your game files.
@@ -71,7 +71,7 @@ There is no installer and nothing is written into your game files.
 
 ## 三、简要描述(中文)
 
-> 在 NeoForge 上加载 OptiFine:把本模组和你**自备的** OptiFine jar 一起放进 `mods/` 即可,**不包含任何 OptiFine 内容** —— 产物内没有 OptiFine 的类,也没有任何取自 OptiFine 的文件。
+> 在 NeoForge 上加载 OptiFine:把本模组放进 `mods/`、**自备的** OptiFine jar 放进 `mods/optifine/` 即可,**不包含任何 OptiFine 内容** —— 产物内没有 OptiFine 的类,也没有任何取自 OptiFine 的文件。
 
 **一句版:**
 
@@ -83,7 +83,7 @@ There is no installer and nothing is written into your game files.
 
 ### OptifiNeoforge —— 在 NeoForge 上加载 OptiFine(1.20.x 线)
 
-这是一个把 **OptiFine** 带到 **NeoForge** 的客户端模组。把 OptifiNeoforge 与你**自备的 OptiFine jar** 一起放进 `mods/`,启动时由本模组执行 OptiFine 自带的补丁流程,并把打过补丁的游戏类接进 NeoForge 的类转换管线。
+这是一个把 **OptiFine** 带到 **NeoForge** 的客户端模组。把 OptifiNeoforge 放进 `mods/`、**自备的** OptiFine jar 放进 `mods/optifine/`,启动时由本模组执行 OptiFine 自带的补丁流程,并把打过补丁的游戏类接进 NeoForge 的类转换管线。
 
 #### 本项目不是什么(这些都可以自行核对)
 
@@ -100,7 +100,7 @@ There is no installer and nothing is written into your game files.
 
 1. 装好与你 Minecraft 版本对应的 **NeoForge**;
 2. 把对应版本的 `OptifiNeoforge-2.0.0+mc<你的版本>.jar` 放进 `mods/`;
-3. 把你**自己下载的**对应版本 OptiFine jar 也放进 `mods/`;
+3. 把你**自己下载的**对应版本 OptiFine jar 放进 `mods/optifine/`(子目录,首次启动自动创建);
 4. 用上表所列的 Java 版本启动。
 
 没有安装器,也不会写入你的游戏文件。

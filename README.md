@@ -65,11 +65,31 @@
 
 ## 安装
 
-发布的是**加载器侧**(jar 里没有任何 OptiFine 的类)。要得到能直接放进 `mods/` 的成品,按本项目的 rig 流水线
-对**你自己下载的、与该 MC 版本严格一致**的 OptiFine jar 做重打包、SRG→官方名重写、打补丁与成员回填
-(1.20.6 起还必须换掉 FML 拒绝的那份元数据),然后把产物放进这个版本自己的 `mods/` 目录,用对应的 **NeoForge**
-版本启动;不要用启动器注入 OptiFine 的版本(那会与本模组重复)。1.20.4 上还要把 `config/fml.toml` 的
-`earlyWindowProvider` 设成 `none`。上面每一条验收数字都是这样量出来的。
+发布的是一个**完整的加载器 jar**(一个 ModLauncher 变换服务,自己装载 OptiFine),不再需要"处理版"jar:
+
+1. 把发布 jar `OptifiNeoforge-<版本>+mc<MC版本>.jar` 放进 `mods/`;
+2. 把**你自己下载的、与该 MC 版本严格一致的原版 OptiFine jar** 放进 `mods/optifine/`(子目录,首次启动会自动创建)。
+
+```text
+mods/
+├── OptifiNeoforge-2.0.0+mc1.20.4.jar
+├── optifine/                          ← 原版 OptiFine jar 放这里
+│   └── OptiFine_1.20.4_HD_U_I7.jar
+├── optifine-assets.jar                ← 加载器自动生成(语言/资源包)
+└── .optifineoforge/cache/<jar名>/     ← 加载器自动生成(解压出的 srg 类)
+```
+
+用对应的 **NeoForge** 版本启动(1.20.1 用 Forge-compat 的 47.x;1.20.2/1.20.4/1.20.6 用各自的 20.x)。
+1.20.4 上还要把 `config/fml.toml` 的 `earlyWindowProvider` 设成 `none`。
+
+**不要把 OptiFine 的 jar 直接放进 `mods/`**:它自带 ModLauncher 服务注册
+(`META-INF/services/cpw.mods.modlauncher.api.ITransformationService`),会在本加载器之前被 ModLauncher 当成服务加载,
+启动以 `Error loading OptiFine ZIP file` 终止;加载器发现 `mods/` 根有 OptiFine jar 时会打 ERROR 并弹窗提示
+"移到 `mods/optifine/` 后重启"。也不要让启动器注入 OptiFine(会与本模组重复)。
+
+首次启动时,加载器会:自动创建 `mods/optifine/`;把 `mods/optifine/*.jar` 里的 `srg/**`(`net/optifine/**`,约 600–660 个类)
+解压到 `mods/.optifineoforge/cache/` 并加入 GAME 层;同时生成 `mods/optifine-assets.jar`(OptiFine 的语言/资源包)。
+上面每一条验收数字都是这样量出来的。
 
 ## 构建
 
@@ -135,7 +155,7 @@ OptiFine 的 Forge 侧入口是一个 ModLauncher 服务:`META-INF/services/cpw.
 
 ## 已知限制
 
-- **发布的是加载器侧,不是"装进 `mods/` 就能用"的成品**:Release 附的 jar 里没有 OptiFine 的类,成品要按上面的流水线用你自己的 OptiFine jar 合成。
+- **加载器 jar 里不含 OptiFine 的类**:OptiFine 的类在启动时从你放进 `mods/optifine/` 的原版 OptiFine jar 读取(解压到 `mods/.optifineoforge/cache/`)。所以缺了 OptiFine jar 时游戏不会正常启动;OptiFine jar 也不能直接放进 `mods/`(见"安装")。
 - **1.20.3 与 1.20.5 没有 OptiFine 构建**,这两版不在支持范围内;1.20.2 只有一个 preview(`I7_pre1`),它已经实测通过(见上表),代价是那 4 条 Reflector `NoClassDefFoundError`。
 - 这条线跨了 Forge 时代的 NeoForge(1.20.1)与独立的 `20.x` 系列,元数据文件名与运行期命名空间都可能在这条线**内部**发生变化,所以四个版本要分别验证,不能由一个版本的结果外推。**注意别把两件事混起来**:本次查清的是 **FML 的 API 包名**(1.20.1 是 `net.minecraftforge.fml`,1.20.2 起是 `net.neoforged.fml`),这是编译期的事;下面那条讲的是 **Minecraft 类的运行期名**(SRG 还是官方名),那是另一件事,仍未确认。
 - 若 1.20.6 一侧的运行期名已经是官方名而不是 SRG,那么本线内部就需要两套命名空间处理 —— 这一侧属于待确认事项。
