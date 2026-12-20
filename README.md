@@ -530,11 +530,30 @@ build-jars(生成 prepared jar)→ **再改写 prepared jar** → 启动。
 
 ## 安装
 
-发布的是**加载器侧**(jar 里没有任何 OptiFine 的类)。要得到能直接放进 `mods/` 的成品,按本项目的 rig 流水线
-对**你自己下载的、与该 MC 版本严格一致**的 OptiFine jar 做重打包与打补丁(1.21.1 / 1.21.3 / 1.21.8 上还包含
-离线换类与成员回填,1.21.4 走 OptiFine 自己的运行期补丁),然后把产物放进这个版本自己的 `mods/` 目录,
-用对应的 **NeoForge** 版本启动(1.21.6 / 1.21.7 / 1.21.9 上要允许 beta 版本)。不要用启动器注入 OptiFine 的版本
-(那会与本模组重复)。上面每一条验收数字都是这样量出来的。
+发布的是一个**完整的加载器 jar**(一个 ModLauncher 变换服务,自己装载 OptiFine),不再需要"处理版"jar:
+
+1. 把发布 jar `OptifiNeoforge-<版本>+mc<MC版本>.jar` 放进 `mods/`;
+2. 把**你自己下载的、与该 MC 版本严格一致的原版 OptiFine jar** 放进 `mods/optifine/`(子目录,首次启动会自动创建)。
+
+```text
+mods/
+├── OptifiNeoforge-2.0.0+mc1.21.1.jar
+├── optifine/                          ← 原版 OptiFine jar 放这里
+│   └── OptiFine_1.21.1_HD_U_J1.jar
+├── optifine-assets.jar                ← 加载器自动生成(语言/资源包)
+└── .optifineoforge/cache/<jar名>/     ← 加载器自动生成(解压出的 srg 类)
+```
+
+用对应的 **NeoForge** 版本启动(1.21.6 / 1.21.7 是 beta,要在启动器里允许 beta 版本)。1.21.9 及以上不走这个加载器(那是 FML 10 线)。
+
+**不要把 OptiFine 的 jar 直接放进 `mods/`**:它自带 ModLauncher 服务注册
+(`META-INF/services/cpw.mods.modlauncher.api.ITransformationService`),会在本加载器之前被 ModLauncher 当成服务加载,
+启动以 `Error loading OptiFine ZIP file` 终止;加载器发现 `mods/` 根有 OptiFine jar 时会打 ERROR 并弹窗提示
+"移到 `mods/optifine/` 后重启"。也不要让启动器注入 OptiFine(会与本模组重复)。
+
+首次启动时,加载器会:自动创建 `mods/optifine/`;把 `mods/optifine/*.jar` 里的 `srg/**`(`net/optifine/**`,约 600–660 个类)
+解压到 `mods/.optifineoforge/cache/` 并加入 GAME 层;同时生成 `mods/optifine-assets.jar`(OptiFine 的语言/资源包)。
+上面每一条验收数字都是这样量出来的。
 
 ## 构建
 
@@ -590,7 +609,7 @@ OptiFine 的 Forge 侧入口是一个 ModLauncher 服务:`META-INF/services/cpw.
 
 ## 已知限制
 
-- **发布的是加载器侧,不是"装进 `mods/` 就能用"的成品**:Release 附的 jar 里没有 OptiFine 的类,成品要按上面的流水线用你自己的 OptiFine jar 合成。
+- **加载器 jar 里不含 OptiFine 的类**:OptiFine 的类在启动时从你放进 `mods/optifine/` 的原版 OptiFine jar 读取(解压到 `mods/.optifineoforge/cache/`)。所以缺了 OptiFine jar 时游戏不会正常启动;OptiFine jar 也不能直接放进 `mods/`(见"安装")。
 - **1.21.2 与 1.21.5 没有 OptiFine 构建**,这两版不在支持范围内。
 - **1.21.6 / 1.21.7 启用光影包会崩**,这是 OptiFine 侧自身的缺陷:这两版可以在不启用光影包时正常启动、正常渲染(标题界面无异常、无崩溃报告),但只要启用光影包,游戏就会在启动阶段崩:
 
