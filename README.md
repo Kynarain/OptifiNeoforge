@@ -537,7 +537,7 @@ build-jars(生成 prepared jar)→ **再改写 prepared jar** → 启动。
 
 ```text
 mods/
-├── OptifiNeoforge-2.0.0+mc1.21.1.jar
+├── OptifiNeoforge-3.0.0+mc1.21.1.jar
 ├── optifine/                          ← 原版 OptiFine jar 放这里
 │   └── OptiFine_1.21.1_HD_U_J1.jar
 ├── optifine-assets.jar                ← 加载器自动生成(语言/资源包)

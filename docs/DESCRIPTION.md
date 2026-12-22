@@ -36,7 +36,7 @@ Written plain, because these are the things a reviewer or a user needs to be abl
 
 #### Supported versions
 
-One jar per Minecraft version — they are **not interchangeable**. The version is in the file name: `OptifiNeoforge-2.0.0+mc1.21.8.jar`.
+One jar per Minecraft version — they are **not interchangeable**. The version is in the file name: `OptifiNeoforge-3.0.0+mc1.21.8.jar`.
 
 | Minecraft | NeoForge | Java | OptiFine build you need |
 |---|---|---|---|
@@ -56,7 +56,7 @@ The 1.20.x line (1.20.1 – 1.20.6, Java 17) and the 26.x line (26.1.2, Java 25)
 #### Installing
 
 1. Install the **NeoForge** version matching your Minecraft version.
-2. Put the matching **`OptifiNeoforge-2.0.0+mc<your version>.jar`** into `mods/`.
+2. Put the matching **`OptifiNeoforge-3.0.0+mc<your version>.jar`** into `mods/`.
 3. Put the matching **OptiFine jar** (downloaded by you) into `mods/optifine/` (a subdirectory; the loader creates it on first launch). Do not put it directly in `mods/`.
 4. Launch with the Java version listed above.
 
@@ -102,12 +102,12 @@ There is no installer and nothing is written into your game files.
 
 #### 支持的版本
 
-每个 Minecraft 版本一个 jar,**互不通用**,版本写在文件名里(如 `OptifiNeoforge-2.0.0+mc1.21.8.jar`)。对照表见英文节的表格;1.20.x 线(1.20.1 – 1.20.6,Java 17)与 26.x 线(26.1.2,Java 25)在各自分支上,各有自己的 jar。
+每个 Minecraft 版本一个 jar,**互不通用**,版本写在文件名里(如 `OptifiNeoforge-3.0.0+mc1.21.8.jar`)。对照表见英文节的表格;1.20.x 线(1.20.1 – 1.20.6,Java 17)与 26.x 线(26.1.2,Java 25)在各自分支上,各有自己的 jar。
 
 #### 安装
 
 1. 装好与你 Minecraft 版本对应的 **NeoForge**;
-2. 把对应版本的 `OptifiNeoforge-2.0.0+mc<你的版本>.jar` 放进 `mods/`;
+2. 把对应版本的 `OptifiNeoforge-3.0.0+mc<你的版本>.jar` 放进 `mods/`;
 3. 把你**自己下载的**对应版本 OptiFine jar 放进 `mods/optifine/`(子目录,首次启动自动创建);
 4. 用上表所列的 Java 版本启动。
 

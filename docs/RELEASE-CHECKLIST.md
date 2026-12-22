@@ -6,25 +6,26 @@
 
 ## 1. 要发布的产物(三条线, 15 个)
 
-当前三条线的基线都是 `mod_version_base=2.0.0`(`gradle.properties`),因此产物名是
-`OptifiNeoforge-2.0.0+mc<MC 版本>.jar`。**发布不需要升版**;见 §4 的升版规则。
+1.20.x 与 1.21.x 两条线的基线是 `mod_version_base=3.0.0`(2026-12-23 从 2.0.0 升,MAJOR:OptiFine jar 的放置位置
+改成 `mods/optifine/`,见 `VERSIONING.md`);26.x 线的版本由它自己的仓库管理。因此这两条线的产物名是
+`OptifiNeoforge-3.0.0+mc<MC 版本>.jar`。**发布不需要升版**;见 §4 的升版规则。
 
 | 仓库(线) | `minecraft_version` | 产物 |
 |---|---|---|
-| `OptifiNeoforge-120x`(1.20.x) | 1.20.4 | `OptifiNeoforge-2.0.0+mc1.20.1.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.20.2.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.20.4.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.20.6.jar` |
-| `OptifiNeoforge`(1.21.x) | 1.21.4 | `OptifiNeoforge-2.0.0+mc1.21.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.21.1.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.21.3.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.21.4.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.21.6.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.21.7.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.21.8.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.21.9.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.21.10.jar` |
-| | | `OptifiNeoforge-2.0.0+mc1.21.11.jar` |
+| `OptifiNeoforge-120x`(1.20.x) | 1.20.4 | `OptifiNeoforge-3.0.0+mc1.20.1.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.20.2.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.20.4.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.20.6.jar` |
+| `OptifiNeoforge`(1.21.x) | 1.21.4 | `OptifiNeoforge-3.0.0+mc1.21.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.21.1.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.21.3.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.21.4.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.21.6.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.21.7.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.21.8.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.21.9.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.21.10.jar` |
+| | | `OptifiNeoforge-3.0.0+mc1.21.11.jar` |
 | `OptifiNeoforge-26x`(26.x) | 26.1.2 | `OptifiNeoforge-2.0.0+mc26.1.2.jar` |
 
 发布渠道:**目前只有 GitHub Release**(见 `PUBLISHING.md`:CurseForge / Modrinth 的账号与上传脚本都还没有)。
@@ -84,5 +85,5 @@ CurseForge 项目的恢复由本人在网页端处理(恢复时填 名称 `Optif
 - **MINOR**:新增支持的 MC 版本,或新增用户能在游戏里用到的功能。
 - **PATCH**:只改行为、不改使用方式。
 - 升版**只能用** `release\version.ps1`(`show` / `major` / `minor` / `patch` / `-Base`);只有 `1.0.0` 才用 `-Base` 明确设定。
-- **升版会移动分支头** ⇒ 会作废基于旧头的验收证据。因此:要么不升版直接发布当前 `2.0.0`,
+- **升版会移动分支头** ⇒ 会作废基于旧头的验收证据。因此:要么不升版直接发布当前 `3.0.0`,
   要么**先升版、再跑 §3 的第 2 步**。不要"先验收、后升版、直接发"。

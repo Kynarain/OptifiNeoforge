@@ -9,10 +9,10 @@
 
 ## 当前版本(2026-10-01 更新)
 
-`gradle.properties` 里的 `mod_version_base` 已经是 **`2.0.0`**,所以这条线的产物名是
-`OptifiNeoforge-2.0.0+mc<MC 版本>.jar`(从 `+mc1.21` 到 `+mc1.21.11` 各一份)。
+`gradle.properties` 里的 `mod_version_base` 已经是 **`3.0.0`**,所以这条线的产物名是
+`OptifiNeoforge-3.0.0+mc<MC 版本>.jar`(从 `+mc1.21` 到 `+mc1.21.11` 各一份)。
 核对方式:`release\version.ps1 show`。**发布不一定要升版**:升版会移动分支头、从而作废基于旧头的验收证据,
-所以要么不升版直接发当前 `2.0.0`,要么先升版再重跑验收(见 `RELEASE-CHECKLIST.md`)。
+所以要么不升版直接发当前 `3.0.0`,要么先升版再重跑验收(见 `RELEASE-CHECKLIST.md`)。
 
 ## 历史:加载器跑通之前的状态
 

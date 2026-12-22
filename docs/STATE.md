@@ -14,8 +14,8 @@
 | `OptifiNeoforge-120x` / `1.20.x` | 1.20.1、1.20.2、1.20.4、1.20.6 | `-Pmodlauncher=10`(1.20.6 用 `=11` 且 `-Ptarget_java_version=21`) |
 | `OptifiNeoforge-26x` / `26.x` | 26.1.2 | `-Pmountpoint=fml10` |
 
-版本号基线三条线都是 **`2.0.0`**(`gradle.properties` 的 `mod_version_base`;只有 `release\version.ps1` 能改它)。
-产物名 `OptifiNeoforge-2.0.0+mc<MC>.jar`。**发布不必升版**;升版会移动分支头、从而作废基于旧头的验收证据。
+版本号基线:1.20.x / 1.21.x 两条线现在是 **`3.0.0`**(2026-12-23 起;26.x 线自己管)(`gradle.properties` 的 `mod_version_base`;只有 `release\version.ps1` 能改它)。
+产物名 `OptifiNeoforge-3.0.0+mc<MC>.jar`。**发布不必升版**;升版会移动分支头、从而作废基于旧头的验收证据。
 
 ## 1. 门槛现状
 
@@ -63,7 +63,7 @@ NOT PROVEN(未测)— 1.20.1、1.21.6、1.21.7、26.1.2。
 
 ## 5. 下一步(顺序固定)
 
-1. 机器空闲后跑 `build-release-jars.ps1`,用仓库自己的 Gradle 重建 15 个产物到 `release-stage\`(名字按 2.0.0);
+1. 机器空闲后跑 `build-release-jars.ps1`,用仓库自己的 Gradle 重建 15 个产物到 `release-stage\`(名字按 3.0.0);
 2. 用**这批** jar 重跑四检 + 建存档进世界,逐条记录;
 3. FXAA 那半道门槛:由所有者解除暂停后测量,或明确"不作为门槛";
 4. 只有 1–3 全绿,才在三个分支打 tag 并写 GitHub Release(说明按 `PUBLISHING.md`:没证到的写 `NOT PROVEN` + 原因)。
