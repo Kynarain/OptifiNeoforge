@@ -72,7 +72,7 @@
 
 ```text
 mods/
-├── OptifiNeoforge-2.0.0+mc1.20.4.jar
+├── OptifiNeoforge-3.0.0+mc1.20.4.jar
 ├── optifine/                          ← 原版 OptiFine jar 放这里
 │   └── OptiFine_1.20.4_HD_U_I7.jar
 ├── optifine-assets.jar                ← 加载器自动生成(语言/资源包)

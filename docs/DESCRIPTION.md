@@ -5,7 +5,7 @@
 > ⚠️ CurseForge 审核规则:描述与简介**可以有其它语言,但英文必须排在其前面**。所以本文件英文在前、中文在后;往 CF 粘贴时,每个字段里都先贴英文、再贴中文。
 >
 > 本文件覆盖 **1.20.x** 这一条线(1.20.1 – 1.20.6,Java 17,1.20.6 起 Java 21)。1.21.x 线(1.21 – 1.21.11)与 26.x 线(26.1.2)在各自分支上,各自的 `docs/DESCRIPTION.md` 是各自的成品;三条线的 jar **不能互相替代**。
-> 版本号与产物名以 `gradle.properties` 的 `mod_version_base` 为准(当前 `2.0.0`,产物名 `OptifiNeoforge-2.0.0+mc<版本>.jar`);`release\version.ps1 show` 可随时核对。
+> 版本号与产物名以 `gradle.properties` 的 `mod_version_base` 为准(当前 `2.0.0`,产物名 `OptifiNeoforge-3.0.0+mc<版本>.jar`);`release\version.ps1 show` 可随时核对。
 
 ---
 
@@ -35,7 +35,7 @@ A client-side mod that brings **OptiFine** to **NeoForge**. Put OptifiNeoforge i
 #### Supported versions (1.20.x line)
 
 One jar per Minecraft version — they are **not interchangeable**. The version is in the file name:
-`OptifiNeoforge-2.0.0+mc1.20.4.jar`.
+`OptifiNeoforge-3.0.0+mc1.20.4.jar`.
 
 | Minecraft | NeoForge | Java | OptiFine build tested with this line |
 |---|---|---|---|
@@ -49,7 +49,7 @@ The OptiFine column records the build each line was tested against; another buil
 #### Installing
 
 1. Install the **NeoForge** version matching your Minecraft version.
-2. Put the matching **`OptifiNeoforge-2.0.0+mc<your version>.jar`** into `mods/`.
+2. Put the matching **`OptifiNeoforge-3.0.0+mc<your version>.jar`** into `mods/`.
 3. Put the matching **OptiFine jar** (downloaded by you) into `mods/optifine/` (a subdirectory; the loader creates it on first launch). Do not put it directly in `mods/`.
 4. Launch with the Java version listed above.
 
@@ -94,12 +94,12 @@ There is no installer and nothing is written into your game files.
 
 #### 支持的版本(1.20.x 线)
 
-每个 Minecraft 版本一个 jar,**互不通用**,版本写在文件名里(如 `OptifiNeoforge-2.0.0+mc1.20.4.jar`)。对照表见英文节的表格(NeoForge 版本、Java 版本、实测使用的 OptiFine 构建)。1.21.x 线与 26.x 线在各自分支上,各有自己的 jar。
+每个 Minecraft 版本一个 jar,**互不通用**,版本写在文件名里(如 `OptifiNeoforge-3.0.0+mc1.20.4.jar`)。对照表见英文节的表格(NeoForge 版本、Java 版本、实测使用的 OptiFine 构建)。1.21.x 线与 26.x 线在各自分支上,各有自己的 jar。
 
 #### 安装
 
 1. 装好与你 Minecraft 版本对应的 **NeoForge**;
-2. 把对应版本的 `OptifiNeoforge-2.0.0+mc<你的版本>.jar` 放进 `mods/`;
+2. 把对应版本的 `OptifiNeoforge-3.0.0+mc<你的版本>.jar` 放进 `mods/`;
 3. 把你**自己下载的**对应版本 OptiFine jar 放进 `mods/optifine/`(子目录,首次启动自动创建);
 4. 用上表所列的 Java 版本启动。
 
