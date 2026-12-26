@@ -37,8 +37,23 @@ public final class OptifinePayloadLocator implements IModFileCandidateLocator {
 	@Override
 	public void findCandidates(ILaunchContext context, IDiscoveryPipeline pipeline) {
 		warnWhenOptifineShipsItsOwnNeoForgeSupport(context);
-		LOGGER.info("OptifiNeoforge: early service jar recognised; the payload jar itself is discovered"
-				+ " from its own metadata, so this locator adds nothing");
+		try {
+			java.nio.file.Path ownClasses = OptifineOwnClasses.prepare(context.gameDirectory());
+			if(ownClasses != null) {
+				var added = pipeline.addPath(ownClasses,
+						net.neoforged.neoforgespi.locating.ModFileDiscoveryAttributes.DEFAULT,
+						net.neoforged.neoforgespi.locating.IncompatibleFileReporting.WARN_ALWAYS);
+				LOGGER.info("OptifiNeoforge: OptiFine own-classes mod built from the jar under mods/optifine/ -> {}"
+						+ " (added={})", ownClasses, added.isPresent());
+			} else {
+				LOGGER.info("OptifiNeoforge: no OptiFine jar under mods/optifine/; the original OptiFine jar belongs"
+						+ " there (the loader builds OptiFine's own classes from it)");
+			}
+		} catch(Throwable t) {
+			LOGGER.warn("OptifiNeoforge: could not add the OptiFine own-classes mod", t);
+		}
+		LOGGER.info("OptifiNeoforge: early service jar recognised; the payload is this jar and the own-classes mod is"
+				+ " added above");
 	}
 
 	/**
@@ -72,11 +87,10 @@ public final class OptifinePayloadLocator implements IModFileCandidateLocator {
 					if(!isOptifineModJar(jar)) {
 						continue;
 					}
-					LOGGER.error("OptifiNeoforge: '{}' looks like OptiFine's own NeoForge build. It cannot be installed"
-							+ " together with this pack: both export package net.optifine, and FML stops with"
-							+ " ResolutionException before the game starts. Choose one - either keep OptiFine alone (it runs,"
-							+ " but its Video Settings tabs are missing on this line) or remove it and keep"
-							+ " optifine-payload-fml10.jar + optifine-own-classes.jar (which restore those tabs).", name);
+					LOGGER.error("OptifiNeoforge: OptiFine jar '{}' is in mods/ itself. Move it to mods/optifine/ and"
+							+ " restart: this loader builds OptiFine's own classes from that subdirectory. An OptiFine build"
+							+ " that carries its own NeoForge support also cannot share package net.optifine with this"
+							+ " pack - FML stops with ResolutionException before the game starts.", name);
 					return;
 				}
 			}
