@@ -40,9 +40,9 @@
 `fml10`(1.21.9 起)不编。三条线的构建因此都能通过,实测各一次:`1.21.9`(`21.9.16-beta`)、
 `1.21.10`(`21.10.64`)、`1.21.11`(`21.11.45`),产物都在 `build/libs/`。
 
-`fml10` 产出的 jar 里是**加载器侧工具 + mod 骨架**,没有挂载点:这三条线的挂载点是我们自己的
-`ClassProcessor`(`26.x` 分支的 `src/fml10`,由 rig 编译**进载荷 jar**),而那份载荷 jar 含 OptiFine 的类、
-按 `docs/PUBLISHING.md` 不分发 —— 这与 `26.x` 为 26.1.2 发布的产物是同一类东西。
+`fml10` 产出的发布 jar 里是**加载器 + 打好的游戏类(`srg/**`)+ 垫片数据(`optifineoforge/shims/**`)**:这三条线的挂载点是我们自己的 `ClassProcessor`(`src/fml10`)。OptiFine 自己的类与 assets **不**在发布 jar 里——首次启动时由加载器从用户放在 `mods/optifine/` 的原版 OptiFine jar 现生成 `optifine-own-classes.jar` 交给 FML。
+
+
 
 **1.21.9 的挂载点这一轮在本机跑通了**(FML 10 线,即没有 ModLauncher 的那一版),而且跑了两次,四次判据一致:
 
@@ -544,7 +544,13 @@ mods/
 └── .optifineoforge/cache/<jar名>/     ← 加载器自动生成(解压出的 srg 类)
 ```
 
-用对应的 **NeoForge** 版本启动(1.21.6 / 1.21.7 是 beta,要在启动器里允许 beta 版本)。1.21.9 及以上不走这个加载器(那是 FML 10 线)。
+用对应的 **NeoForge** 版本启动(1.21.6 / 1.21.7 / 1.21.9 是 beta,要在启动器里允许 beta 版本)。
+
+**1.21.9–1.21.11(FML 10 线,没有 ModLauncher)** 的安装方式相同:发布 jar 放 `mods/`,原版 OptiFine jar 放
+`mods/optifine/`(子目录,不存在时手动建)。首次启动时加载器从原版 jar 现生成
+`<game>/.optifineoforge/cache/<jar名>/optifine-own-classes.jar`(OptiFine 自己的类、assets、`net/minecraftforge/**` 垫片)
+交给 FML;发布 jar 里带的是我们的加载器、打好的游戏类(`srg/**`)与垫片数据(供生成器取用)，不含 OptiFine 自己的类和 assets。
+OptiFine 的 `patch/assets`(默认 CTM 贴图等)运行时不会应用。
 
 **不要把 OptiFine 的 jar 直接放进 `mods/`**:它自带 ModLauncher 服务注册
 (`META-INF/services/cpw.mods.modlauncher.api.ITransformationService`),会在本加载器之前被 ModLauncher 当成服务加载,
