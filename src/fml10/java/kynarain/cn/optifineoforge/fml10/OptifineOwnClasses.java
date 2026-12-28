@@ -55,15 +55,40 @@ public final class OptifineOwnClasses {
 
 	private OptifineOwnClasses() {}
 
+	/** Whether an OptiFine jar was found under mods/optifine/ (the processor patches nothing when it was not). */
+	private static volatile boolean available = true;
+
+	static boolean available() {
+		return available;
+	}
+
 	/** Returns the own-classes mod jar, built (or reused) from {@code mods/optifine/*.jar}; null when there is none. */
 	static Path prepare(Path gameDir) {
 		try {
 			Path mods = gameDir.resolve("mods");
 			Path dir = mods.resolve("optifine");
+			if(Files.isDirectory(mods) && !Files.isDirectory(dir)) {
+				try {
+					Files.createDirectories(dir);
+					LOGGER.info("OptifiNeoforge: created '{}'; put the original OptiFine jar there (mods/optifine/)", dir);
+				} catch(Throwable t) {
+					LOGGER.warn("OptifiNeoforge: could not create mods/optifine: {}", t.toString());
+				}
+			}
 			Path jar = firstJar(dir);
 			if(jar == null) {
+				available = false;
+				String message = "No OptiFine jar found under mods/optifine/.\n"
+						+ "Put the original OptiFine jar for this Minecraft version into mods/optifine/ and restart the game.\n"
+						+ "The game now starts WITHOUT OptiFine.\n\n"
+						+ "未在 mods/optifine/ 找到 OptiFine jar。\n"
+						+ "请把你这个 Minecraft 版本对应的原版 OptiFine jar 放进 mods/optifine/ 后重启游戏。\n"
+						+ "本次启动不含 OptiFine。";
+				LOGGER.error("OptifiNeoforge: {}", message.replace("\n", " | "));
+				showMissingDialog(gameDir, message);
 				return null;
 			}
+			available = true;
 			Path cache = gameDir.resolve(".optifineoforge").resolve("cache").resolve(jar.getFileName().toString());
 			Path target = cache.resolve("optifine-own-classes.jar");
 			Path stamp = cache.resolve("own-classes.stamp");
@@ -159,6 +184,33 @@ public final class OptifineOwnClasses {
 		out.putNextEntry(new ZipEntry(name));
 		out.write(bytes);
 		out.closeEntry();
+	}
+
+	/** The missing-jar prompt: bilingual text and the three buttons the sibling OptiFabric Reforged screen offers. */
+	private static void showMissingDialog(Path gameDir, String message) {
+		if(Boolean.getBoolean("optifineoforge.nodialog")) {
+			return;
+		}
+		try {
+			if(java.awt.GraphicsEnvironment.isHeadless()) {
+				return;
+			}
+			Object[] options = {"Open mods folder / 打开 mods 文件夹",
+					"Open OptiFine download page / 打开 OptiFine 下载页", "Continue / 继续"};
+			int choice = javax.swing.JOptionPane.showOptionDialog(null, message, "OptifiNeoforge",
+					javax.swing.JOptionPane.DEFAULT_OPTION, javax.swing.JOptionPane.ERROR_MESSAGE, null,
+					options, options[2]);
+			if(choice == 0) {
+				Path mods = gameDir.resolve("mods");
+				if(Files.isDirectory(mods) && java.awt.Desktop.isDesktopSupported()) {
+					java.awt.Desktop.getDesktop().open(mods.toFile());
+				}
+			} else if(choice == 1 && java.awt.Desktop.isDesktopSupported()) {
+				java.awt.Desktop.getDesktop().browse(java.net.URI.create("https://optifine.net/downloads"));
+			}
+		} catch(Throwable ignored) {
+			// The log line is always there; the dialog is only a convenience.
+		}
 	}
 
 	private static Path firstJar(Path dir) {

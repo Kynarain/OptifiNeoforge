@@ -100,6 +100,14 @@ public final class OptifinePayloadClassProcessor extends SimpleClassProcessor {
 
 	@Override
 	public Set<Target> targets() {
+		if(!OptifineOwnClasses.available()) {
+			// No OptiFine jar under mods/optifine/: installing the patched classes would only crash on the first one
+			// that calls net/optifine/** (net.minecraft.util.Mth -> NoClassDefFoundError: net/optifine/util/MathUtils).
+			// The sibling OptiFabric Reforged does the same: the game starts without OptiFine, and the prompt says so.
+			LOGGER.warn("OptifiNeoforge: no OptiFine jar under mods/optifine/ - nothing is patched; the client starts"
+					+ " without OptiFine");
+			return Set.of();
+		}
 		Set<Target> result = new TreeSet<>((left, right) -> left.className().compareTo(right.className()));
 		for(String name : payload().keySet()) {
 			// Binary names, with dots: this is what SimpleClassProcessor.handlesClass compares against

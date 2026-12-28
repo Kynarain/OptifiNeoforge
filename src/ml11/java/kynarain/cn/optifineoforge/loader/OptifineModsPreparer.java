@@ -185,7 +185,7 @@ public final class OptifineModsPreparer {
 		try {
 			Path mods = modsDirectory();
 			if(mods == null || !Files.isDirectory(mods)) {
-				return;
+			return;
 			}
 			Path dir = mods.resolve("optifine");
 			if(Files.isDirectory(dir)) {
@@ -204,11 +204,11 @@ public final class OptifineModsPreparer {
 	 * this loader runs and the launch stops at "Error loading OptiFine ZIP file". The loader cannot move the
 	 * jar at that point - ModLauncher holds it open - so the user has to move it and restart.
 	 */
-	public static void warnIfOptifineJarDirectlyInMods() {
+	public static boolean warnIfOptifineJarDirectlyInMods() {
 		try {
 			Path mods = modsDirectory();
 			if(mods == null || !Files.isDirectory(mods)) {
-				return;
+				return false;
 			}
 			try(var stream = Files.list(mods)) {
 				for(Path jar : (Iterable<Path>) stream::iterator) {
@@ -223,14 +223,38 @@ public final class OptifineModsPreparer {
 							+ " restart the game: in mods/ its own ModLauncher service is picked up and stops the client";
 					LOGGER.error("OptifiNeoforge: {}", message);
 					showDialog("OptifiNeoforge", message);
-					return;
+					return true;
 				}
 			}
 		} catch(Throwable t) {
 			LOGGER.warn("OptifiNeoforge: could not check mods/ for a misplaced OptiFine jar: {}", t.toString());
 		}
+		return false;
 	}
 
+	/**
+	 * Warns, in the log and in a dialog, when no OptiFine jar sits under {@code mods/optifine/}. The loader reads
+	 * OptiFine's own classes from that jar; without it the patched game classes die on the first class that needs
+	 * them (net.minecraft.util.Mth -> NoClassDefFoundError: net/optifine/util/MathUtils) and the launch screen only
+	 * shows that crash. This puts the actual cause in front of the user.
+	 */
+	public static void warnIfOptifineJarMissing() {
+		try {
+			if(optifineJarUnderMods() != null) {
+				return;
+			}
+			String message = "No OptiFine jar found under mods/optifine/.\n"
+					+ "Put the original OptiFine jar for this Minecraft version into mods/optifine/ and restart the game.\n"
+					+ "The game now starts WITHOUT OptiFine.\n\n"
+					+ "未在 mods/optifine/ 找到 OptiFine jar。\n"
+					+ "请把你这个 Minecraft 版本对应的原版 OptiFine jar 放进 mods/optifine/ 后重启游戏。\n"
+					+ "本次启动不含 OptiFine。";
+			LOGGER.error("OptifiNeoforge: {}", message.replace("\n", " | "));
+			showMissingDialog(message);
+		} catch(Throwable t) {
+			LOGGER.warn("OptifiNeoforge: could not check mods/optifine/ for an OptiFine jar: {}", t.toString());
+		}
+	}
 	private static boolean isOptifineJar(Path jar) {
 		try(ZipFile zip = new ZipFile(jar.toFile())) {
 			if(zip.getEntry("optifine/OptiFineTransformationService.class") != null) {
@@ -260,6 +284,33 @@ public final class OptifineModsPreparer {
 			javax.swing.JOptionPane.showMessageDialog(null, message, title, javax.swing.JOptionPane.ERROR_MESSAGE);
 		} catch(Throwable ignored) {
 			// The log line above is always there; a dialog is only a convenience.
+		}
+	}
+
+	/** The missing-jar prompt: bilingual text and the three buttons the sibling OptiFabric Reforged screen offers. */
+	private static void showMissingDialog(String message) {
+		if(Boolean.getBoolean("optifineoforge.nodialog")) {
+			return;
+		}
+		try {
+			if(java.awt.GraphicsEnvironment.isHeadless()) {
+				return;
+			}
+			Object[] options = {"Open mods folder / 打开 mods 文件夹",
+					"Open OptiFine download page / 打开 OptiFine 下载页", "Continue / 继续"};
+			int choice = javax.swing.JOptionPane.showOptionDialog(null, message, "OptifiNeoforge",
+					javax.swing.JOptionPane.DEFAULT_OPTION, javax.swing.JOptionPane.ERROR_MESSAGE, null,
+					options, options[2]);
+			if(choice == 0) {
+				Path mods = modsDirectory();
+				if(mods != null && java.awt.Desktop.isDesktopSupported()) {
+					java.awt.Desktop.getDesktop().open(mods.toFile());
+				}
+			} else if(choice == 1 && java.awt.Desktop.isDesktopSupported()) {
+				java.awt.Desktop.getDesktop().browse(java.net.URI.create("https://optifine.net/downloads"));
+			}
+		} catch(Throwable ignored) {
+			// The log line is always there; the dialog is only a convenience.
 		}
 	}
 
