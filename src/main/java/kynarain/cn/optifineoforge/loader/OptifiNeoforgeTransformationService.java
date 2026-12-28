@@ -38,7 +38,9 @@ public class OptifiNeoforgeTransformationService implements ITransformationServi
 		// Runs when ModLauncher constructs the services, before any onLoad: an OptiFine jar left in mods/
 		// itself is already on its way to a fatal service failure, so tell the user what to do first.
 		OptifineModsPreparer.ensureOptifineDir();
-		OptifineModsPreparer.warnIfOptifineJarDirectlyInMods();
+		if(!OptifineModsPreparer.warnIfOptifineJarDirectlyInMods()) {
+			OptifineModsPreparer.warnIfOptifineJarMissing();
+		}
 	}
 
 	@Override
@@ -113,6 +115,14 @@ public class OptifiNeoforgeTransformationService implements ITransformationServi
 	@Override
 	public List transformers() {
 		LOGGER.info("OptifiNeoforgeTransformationService.transformers");
+		// No OptiFine jar: patch nothing. The patched game classes call net/optifine/**; installing them without
+		// that jar only crashes the launch (net.minecraft.util.Mth -> NoClassDefFoundError: net/optifine/util/MathUtils).
+		// The sibling OptiFabric Reforged does the same: the game starts, and the prompt tells the user what to install.
+		if(OptifineModsPreparer.optifineJarUnderMods() == null) {
+			LOGGER.warn("OptifiNeoforge: no OptiFine jar under mods/optifine/ - nothing is patched; the client starts"
+					+ " without OptiFine");
+			return List.of();
+		}
 		// PatchedClassTransformer is first on purpose: it puts OptiFine's compilation of a game class in
 		// place, and MemberRestoreTransformer then adds back the members NeoForge's own version has.
 		//
