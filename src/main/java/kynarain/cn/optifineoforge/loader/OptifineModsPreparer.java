@@ -434,20 +434,15 @@ public final class OptifineModsPreparer {
 		}
 	}
 
-	/** Our own jar's metadata name: META-INF/neoforge.mods.toml on 1.21.x, META-INF/mods.toml on 1.20.x. */
+	/**
+	 * The metadata name the generated assets mod must carry. Measured 2026-12-29 on 1.20.4: with
+	 * META-INF/mods.toml NeoForge's loader reads it as a legacy mod and fails with "The following classes are
+	 * missing, but are reported in the mods.toml: [optifine]" (the generated mod has no class, only assets);
+	 * with META-INF/neoforge.mods.toml every line accepts it (on the Forge-based 1.20.1 it is simply not read).
+	 * The earlier heuristic - copy the name our own jar carries - therefore broke 1.20.4 once the jar name
+	 * decoding stopped failing; the assets mod always uses neoforge.mods.toml.
+	 */
 	private static String ownMetadataName() {
-		try {
-			Path mine = ownJar();
-			if(mine != null) {
-				try(ZipFile zip = new ZipFile(mine.toFile())) {
-					if(zip.getEntry(FORGE_METADATA) != null) {
-						return FORGE_METADATA;
-					}
-				}
-			}
-		} catch(Throwable ignored) {
-			// fall through
-		}
 		return NEOFORGE_METADATA;
 	}
 
