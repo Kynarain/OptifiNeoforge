@@ -472,7 +472,7 @@ public final class OptifineModsPreparer {
 			if(cut >= 0) {
 				s = s.substring(0, cut);
 			}
-			s = java.net.URLDecoder.decode(s, StandardCharsets.UTF_8);
+			s = java.net.URLDecoder.decode(s.replace("+", "%2B"), StandardCharsets.UTF_8);
 			return new File(s).toPath();
 		} catch(Throwable t) {
 			return null;
