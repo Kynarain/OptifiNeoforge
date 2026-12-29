@@ -247,7 +247,7 @@ public final class OptifineOwnClasses {
 			if(cut >= 0) {
 				s = s.substring(0, cut);
 			}
-			s = java.net.URLDecoder.decode(s, StandardCharsets.UTF_8);
+			s = java.net.URLDecoder.decode(s.replace("+", "%2B"), StandardCharsets.UTF_8);
 			// Not Path.of: the file URL on Windows reads "/I:/..." and Path.of rejects that; new File(..).toPath()
 			// is what the ModLauncher lines use for the same value.
 			return new java.io.File(s).toPath();
