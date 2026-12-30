@@ -27,7 +27,7 @@
 2. 把**你自己下载的、与 26.2 一致的**原版 OptiFine jar(rig 里用的是 HD U K2 pre5)放进 `mods/optifine/`(子目录,首次启动自动创建);
 3. 用 **NeoForge 26.2.0.88** 与 **Java 25** 启动。
 
-首次启动时加载器从原版 jar 生成 `<game>/.optifineoforge/cache/<jar名>/optifine-own-classes.jar`(`net/optifine/**` 等)交给 FML;发布 jar 里是加载器、打好的游戏类(`srg/**`)与垫片数据。缺 OptiFine jar 时不会崩,会弹提示(打开 mods 文件夹 / OptiFine 下载页 / 继续)并照常启动。26.1.2 与 26.3 仍由 rig 的离线流水线装配,尚未按这个方式重发。
+首次启动时加载器从原版 jar 生成 `<game>/.optifineoforge/cache/<jar名>/optifine-own-classes.jar`(`net/optifine/**` 等)交给 FML;发布 jar 里是加载器、打好的游戏类(`srg/**`)与垫片数据。缺 OptiFine jar 时不会崩,会弹提示(打开 mods 文件夹 / OptiFine 下载页 / 继续)并照常启动。26.3 仍由 rig 的离线流水线装配,尚未按这个方式重发(26.1.2 已同 26.2:原版 OptiFine 用 K1 pre2,NeoForge 26.1.2.109)。
 
 ## 构建
 
