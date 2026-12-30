@@ -47,9 +47,9 @@ That OptiFine entry is not taken from a file name: it is the build string found 
 
 #### Installing
 
-1. Install **NeoForge `26.1.2.109`**.
-2. Put **`OptifiNeoforge-2.0.0+mc26.1.2.jar`** into `mods/`.
-3. Put your own OptiFine jar for 26.1.2 into `mods/` as well.
+1. Install **NeoForge `26.2.0.88`** (26.1.2: `26.1.2.109`).
+2. Put **`OptifiNeoforge-2.2.5+mc26.2.jar`** into `mods/`.
+3. Put your own OptiFine jar for 26.2 into `mods/optifine/` (a subdirectory; created on first launch).
 4. Launch with **Java 25**.
 
 There is no installer and nothing is written into your game files.
@@ -99,9 +99,9 @@ There is no installer and nothing is written into your game files.
 
 #### 安装
 
-1. 装好 **NeoForge `26.1.2.109`**;
-2. 把 **`OptifiNeoforge-2.0.0+mc26.1.2.jar`** 放进 `mods/`;
-3. 把你自备的 **26.1.2 对应 OptiFine jar** 也放进 `mods/`;
+1. 装好 **NeoForge `26.2.0.88`**(26.1.2 用 `26.1.2.109`);
+2. 把 **`OptifiNeoforge-2.2.5+mc26.2.jar`** 放进 `mods/`;
+3. 把你自备的 **26.2 对应 OptiFine jar** 放进 `mods/optifine/`(子目录,首次启动自动创建);
 4. 用 **Java 25** 启动。
 
 没有安装器,也不会写入你的游戏文件。
